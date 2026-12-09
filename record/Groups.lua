@@ -7,8 +7,8 @@ local L = ns.L
 ns.GROUPS = {
 	{ key = "ways", label = L["Ways and places"], tip = L["Positions while moving, zones entered, flights, hearthstone."],
 		kinds = { "pos", "zone", "fly", "hearth", "bind" } },
-	{ key = "fights", label = L["Fights and kills"], tip = L["Fights, kills, rest after a fight, deaths, experience, level-ups."],
-		kinds = { "fight", "kill", "regen", "death", "rez", "xp", "lvl" } },
+	{ key = "fights", label = L["Fights and kills"], tip = L["Fights, kills, dungeon bosses and what enemies cast there, rest after a fight, deaths, experience, level-ups."],
+		kinds = { "fight", "kill", "boss", "ncast", "regen", "death", "rez", "xp", "lvl" } },
 	{ key = "loot", label = L["Loot and gold"], tip = L["What you loot, and gold you win or spend."],
 		kinds = { "loot", "gold" } },
 	{ key = "quests", label = L["Quests"], tip = L["Quests taken, their progress, turned in, abandoned, and offered by NPCs."],

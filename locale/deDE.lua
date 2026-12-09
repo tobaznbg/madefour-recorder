@@ -11,7 +11,7 @@ ns.Translate("deDE", {
 	["Ways and places"] = "Wege und Orte",
 	["Positions while moving, zones entered, flights, hearthstone."] = "Positionen in Bewegung, betretene Zonen, Flüge, Ruhestein.",
 	["Fights and kills"] = "Kämpfe und Kills",
-	["Fights, kills, rest after a fight, deaths, experience, level-ups."] = "Kämpfe, Kills, Erholung nach dem Kampf, Tode, Erfahrung, Stufenaufstiege.",
+	["Fights, kills, dungeon bosses and what enemies cast there, rest after a fight, deaths, experience, level-ups."] = "Kämpfe, Kills, Dungeon-Bosse und was Gegner dort zaubern, Erholung nach dem Kampf, Tode, Erfahrung, Stufenaufstiege.",
 	["Loot and gold"] = "Beute und Gold",
 	["What you loot, and gold you win or spend."] = "Was du plünderst, und Gold, das du bekommst oder ausgibst.",
 	["Quests"] = "Quests",

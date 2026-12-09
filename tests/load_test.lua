@@ -94,6 +94,37 @@ ns.SetRecording(false)
 ns.Record({ e = "zone", m = 2 }); ns.Record({ e = "in", v = "x" })
 assert(#box.events == n0 + 1, "recording off: nothing, not even in/out")
 ns.SetRecording(true)
+-- dungeon bosses (record/Dungeons.lua): in a 5-player instance a boss fight and the casts of hostile NPCs, once each
+strsplit = rawget(_G, "strsplit") or function(sep, str)
+	local out = {}
+	for part in (str .. sep):gmatch("(.-)" .. sep:gsub("%p", "%%%0")) do out[#out + 1] = part end
+	return unpack(out)
+end
+local unitGUID = { boss1 = "Creature-0-1-33-1-4275-0001", target = "Creature-0-1-33-1-4275-0001",
+	nameplate3 = "Creature-0-1-33-1-3866-0002", party1 = "Player-1-0001" }
+IsInInstance = function() return true, "party" end
+GetInstanceInfo = function() return "Burg Schattenfang", "party", 1, "Normal", 5, 0, false, 33 end
+UnitGUID = function(u) return unitGUID[u] end
+UnitCanAttack = function(_, u) return u ~= "party1" end
+fire("PLAYER_ENTERING_WORLD")
+fire("ENCOUNTER_START", 604, "Archmage Arugal", 1, 5)
+fire("UNIT_SPELLCAST_START", "boss1", "c1", 7588)
+fire("UNIT_SPELLCAST_START", "target", "c2", 7588)          -- (the same NPC and spell: once)
+fire("UNIT_SPELLCAST_CHANNEL_START", "nameplate3", "c3", 7621)
+fire("UNIT_SPELLCAST_START", "party1", "c4", 133)           -- (a group member: not recorded)
+fire("ENCOUNTER_END", 604, "Archmage Arugal", 1, 5, 1)
+local boss, casts = nil, {}
+for _, ev in ipairs(box.events) do
+	if ev.e == "boss" then boss = ev end
+	if ev.e == "ncast" then casts[#casts + 1] = ev end
+end
+assert(boss and boss.enc == 604 and boss.ids == "4275" and boss.ok == 1 and boss.inst == 33, "boss fight recorded")
+assert(#casts == 2 and casts[1].id == 4275 and casts[1].sp == 7588 and casts[1].boss == 1
+	and casts[2].id == 3866 and casts[2].ch == 1 and not casts[2].boss, "enemy casts once per NPC and spell")
+IsInInstance = function() return false end
+fire("ZONE_CHANGED_NEW_AREA")
+fire("UNIT_SPELLCAST_START", "nameplate3", "c5", 999)
+for _, ev in ipairs(box.events) do assert(not (ev.e == "ncast" and ev.sp == 999), "outside dungeons: no casts") end
 SlashCmdList.MADEFOURRECORDER("")
 SlashCmdList.MADEFOURRECORDER("dev")
 SlashCmdList.MADEFOURRECORDER("overlay")   -- (the panel builds and fills once)

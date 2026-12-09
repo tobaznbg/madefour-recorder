@@ -1,12 +1,14 @@
 -- record/Perf.lua: how the made four addons perform on this computer, as the game measures it - for our own operations
 -- (which version costs how much, on which machines, in which situations). Every 5 minutes and at logout one event:
 --   { e = "perf", ad = { { n = addon, v = its version, r = ms per frame recent, s = since login, p = worst frame ms, c5 = frames over
---     5 ms, kb = memory }, ... }, all = all addons ms, app = the game ms, fps, lh = latency home ms, lw = world ms,
+--     5 ms, kb = memory (only in the logout sample) }, ... }, all = all addons ms, app = the game ms, fps, lh = latency home ms, lw = world ms,
 --     q = true in a raid / battleground / arena, last = true at logout,
 --     f = frames since the previous sample, dt = its seconds, fs = frames since login, dts = its seconds }
 -- (c5 counts since login: with fs it gives the share of slow frames. Counting frames needs one addition per frame -
 -- the only OnUpdate of the Recorder, nanoseconds.)
 -- Group "perf" (record/Groups.lua): the player can switch it off. Recorded in raids too (that is where it matters).
+-- Memory (kb) only at logout: UpdateAddOnMemoryUsage walks the memory of every loaded addon and takes tens of
+-- milliseconds with large addon sets - every 5 minutes that was a stutter caused by the measurement itself.
 local _, ns = ...
 
 local EVERY = 300
@@ -32,7 +34,7 @@ end
 
 local function sample(last)
 	local P, M = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric
-	if UpdateAddOnMemoryUsage then pcall(UpdateAddOnMemoryUsage) end
+	if last and UpdateAddOnMemoryUsage then pcall(UpdateAddOnMemoryUsage) end
 	local ad = {}
 	for _, name in ipairs(ours()) do
 		local a = { n = name, v = ns.AddonVersion(name) }
@@ -42,7 +44,7 @@ local function sample(last)
 			a.p = round(P.GetAddOnMetric(name, M.PeakTime), 1)
 			a.c5 = P.GetAddOnMetric(name, M.CountTimeOver5Ms)
 		end
-		if GetAddOnMemoryUsage then a.kb = math.floor((GetAddOnMemoryUsage(name) or 0) + 0.5) end
+		if last and GetAddOnMemoryUsage then a.kb = math.floor((GetAddOnMemoryUsage(name) or 0) + 0.5) end
 		ad[#ad + 1] = a
 	end
 	local now = GetTime()

@@ -1,12 +1,14 @@
--- ui/Overlay.lua: /m4-recorder overlay - a small movable panel (part of every version: for us while playing, and for
--- support), refreshed every second while it
--- is shown: per made four addon its time per frame (recent, worst) and memory, all addons against the game, frame rate
--- and latency; the Recorder itself: recording on, quiet (raid), events per minute, the last event, what waits in made
--- four Data and whether the sync is allowed. Position and shown state are kept (madefour_recorder_db.overlay).
+-- dev/Overlay.lua (development only): /m4-recorder dev overlay - a small movable panel, refreshed every second while
+-- it is shown: per made four addon its time per frame (recent, worst) and memory, all addons against the game, frame
+-- rate and latency; the Recorder itself: recording on, quiet (raid), events per minute, the last event, what waits in
+-- made four Data and whether the sync is allowed. Position and shown state are kept (madefour_recorder_db.overlay).
+-- Memory is measured only every MEM_EVERY seconds: UpdateAddOnMemoryUsage walks the memory of every loaded addon and
+-- takes tens of milliseconds with large addon sets - once a second it was a stutter of its own.
 local _, ns = ...
 local L = ns.L
 
 local panel, lines, ticker, history = nil, nil, nil, {}
+local MEM_EVERY, memAt = 15, nil
 
 local function ours()
 	local out = {}
@@ -28,7 +30,11 @@ end
 
 local function refresh()
 	local P, M = C_AddOnProfiler, Enum and Enum.AddOnProfilerMetric
-	if UpdateAddOnMemoryUsage then pcall(UpdateAddOnMemoryUsage) end
+	local now = GetTime()
+	if UpdateAddOnMemoryUsage and (not memAt or now - memAt >= MEM_EVERY) then
+		memAt = now
+		pcall(UpdateAddOnMemoryUsage)
+	end
 	local out = {}
 	for _, name in ipairs(ours()) do
 		local short = name:gsub("^madefour%-", "")
@@ -45,7 +51,7 @@ local function refresh()
 	local _, _, home, world = GetNetStats()
 	out[#out + 1] = ("%.0f fps  ·  %d / %d ms"):format(GetFramerate and GetFramerate() or 0, home or 0, world or 0)
 	-- the Recorder: events per minute from the last 60 s
-	local now, st = GetTime(), ns.stats or { n = 0 }
+	local st = ns.stats or { n = 0 }
 	history[#history + 1] = { t = now, n = st.n }
 	while #history > 1 and now - history[1].t > 60 do table.remove(history, 1) end
 	local span = now - history[1].t
@@ -104,11 +110,11 @@ local function show(on)
 	if on then panel:Show() else panel:Hide() end
 end
 
--- /m4-recorder overlay (core/Slash.lua)
-function ns.ToggleOverlay()
+local function toggle()
 	madefour_recorder_db = madefour_recorder_db or {}
 	show(not (panel and panel:IsShown()))
 end
+ns.DevCommand("overlay", "live panel: time per frame, memory, fps, latency, what is recorded", toggle)
 
 -- shown again after a /reload when it was open
 local f = CreateFrame("Frame")

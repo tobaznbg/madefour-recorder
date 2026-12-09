@@ -1,6 +1,6 @@
--- core/Slash.lua: /m4-recorder - the options page; /m4-recorder status - what waits for the sync; /m4-recorder overlay -
--- the live panel (ui/Overlay.lua); /m4-recorder dev <command> for development (dev/, left out of
--- releases: there "dev" only says it is not available).
+-- core/Slash.lua: /m4-recorder - the options page; /m4-recorder status - what waits for the sync; /m4-recorder dev
+-- <command> for development (dev/, left out of releases: there "dev" only says it is not available), among them
+-- "overlay", the live panel (dev/Overlay.lua).
 local _, ns = ...
 local L = ns.L
 
@@ -19,7 +19,6 @@ SlashCmdList.MADEFOURRECORDER = function(msg)
 		ns.Print(L["Development commands:"] .. "\n" .. table.concat(names, "\n"))
 		return
 	end
-	if cmd == "overlay" then ns.ToggleOverlay() return end
 	if cmd ~= "status" then ns.OpenSettings() return end
 	-- the state: what waits for this character, and whether the automatic sync is allowed
 	local D = madefour_data
