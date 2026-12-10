@@ -19,6 +19,8 @@ SlashCmdList.MADEFOURRECORDER = function(msg)
 		ns.Print(L["Development commands:"] .. "\n" .. table.concat(names, "\n"))
 		return
 	end
+	-- (a development command named directly, "/m4-recorder overlay", where the version has it)
+	if ns.dev[cmd] then ns.dev[cmd].fn(rest) return end
 	if cmd ~= "status" then ns.OpenSettings() return end
 	-- the state: what waits for this character, and whether the automatic sync is allowed
 	local D = madefour_data

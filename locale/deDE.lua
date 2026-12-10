@@ -23,6 +23,7 @@ ns.Translate("deDE", {
 	["Character"] = "Charakter",
 	["Your stats, reputation, skills, spells learned, eating and drinking, time away, casts."] = "Deine Werte, Ruf, Fertigkeiten, gelernte Zauber, Essen und Trinken, Abwesenheit, Zauber.",
 	["Recording"] = "Aufzeichnung",
+	["The options open after the fight."] = "Die Optionen öffnen sich nach dem Kampf.",
 	["Record on this computer at all. Off: nothing is recorded."] = "Überhaupt auf diesem Computer aufzeichnen. Aus: Es wird nichts aufgezeichnet.",
 	["Gameplay"] = "Spielverlauf",
 	["Game world"] = "Spielwelt",

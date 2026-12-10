@@ -100,7 +100,21 @@ local function register()
 	end
 end
 
+-- (the game's options can not be opened by an addon in combat - "interface action failed": then right after it)
+local afterFight
 function ns.OpenSettings()
+	if InCombatLockdown and InCombatLockdown() then
+		if not afterFight then
+			afterFight = CreateFrame("Frame")
+			afterFight:SetScript("OnEvent", function(self)
+				self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+				ns.OpenSettings()
+			end)
+		end
+		afterFight:RegisterEvent("PLAYER_REGEN_ENABLED")
+		ns.Print(L["The options open after the fight."])
+		return
+	end
 	register()
 	if Settings and Settings.OpenToCategory and category and category.GetID then
 		Settings.OpenToCategory(category:GetID())
