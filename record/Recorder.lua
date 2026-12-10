@@ -750,16 +750,22 @@ local function spellName(id)
 	if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
 	if GetSpellInfo then return (GetSpellInfo(id)) end
 end
+-- (auras can be secret - in combat on newer clients: reading them then raises an error, so every read under pcall,
+-- and none in combat, where nobody eats)
+local function buffName(i)
+	if C_UnitAuras and C_UnitAuras.GetBuffDataByIndex then
+		local ok, a = pcall(C_UnitAuras.GetBuffDataByIndex, "player", i)
+		return ok and a and a.name or nil
+	elseif UnitBuff then
+		local ok, name = pcall(UnitBuff, "player", i)
+		return ok and name or nil
+	end
+end
 local function eatingKind()
+	if InCombatLockdown and InCombatLockdown() then return nil end
 	local f, d = false, false
 	for i = 1, 40 do
-		local name
-		if C_UnitAuras and C_UnitAuras.GetBuffDataByIndex then
-			local a = C_UnitAuras.GetBuffDataByIndex("player", i)
-			name = a and a.name
-		elseif UnitBuff then
-			name = UnitBuff("player", i)
-		end
+		local name = buffName(i)
 		if not name or secret(name) then break end
 		local k = FOOD[name]
 		if k == "f" then f = true elseif k == "d" then d = true elseif k == "fd" then f, d = true, true end
@@ -1053,7 +1059,8 @@ local function alive()
 		C_Timer.After(1, function()
 			local sick
 			if C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID then
-				sick = C_UnitAuras.GetPlayerAuraBySpellID(15007) and true or nil
+				local ok, aura = pcall(C_UnitAuras.GetPlayerAuraBySpellID, 15007)   -- (secret auras: an error, under pcall)
+				sick = ok and aura and true or nil
 			end
 			local m, x, y = where()
 			push({ e = "rez", d = d, m = m, x = x, y = y, gm = gm, gx = gx, gy = gy, sick = sick })

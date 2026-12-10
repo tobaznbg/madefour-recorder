@@ -1,9 +1,9 @@
 ## Interface: 16001
-## Title: Recorder |cff34c759v0.4.6|r
+## Title: Recorder |cff34c759v0.4.7|r
 ## Notes: Records what your character really does (quests, fights, loot, ways, times) on your computer - you choose what in the options - and hands it to made four Data, which syncs it only when you allowed that. /m4-recorder
 ## Notes-deDE: Zeichnet auf deinem Computer auf, was dein Charakter wirklich tut (Quests, Kämpfe, Beute, Wege, Zeiten) – was genau, wählst du in den Optionen – und übergibt es an made four Data – abgeglichen wird nur, wenn du es erlaubt hast. /m4-recorder
 ## Author: fynix
-## Version: 0.4.6
+## Version: 0.4.7
 ## Dependencies: madefour-data
 ## SavedVariables: madefour_recorder_db
 ## Category: made four
